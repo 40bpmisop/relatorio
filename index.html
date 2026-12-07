@@ -30,7 +30,10 @@ function guardado() { try { return localStorage.getItem("sop_tela") || ""; } cat
 function guardar(html) { try { localStorage.setItem("sop_tela", html); } catch (e) { } }
 function mostrar(html) {
   html = html.replace("<head>", '<head><script>window.SOP_API = ' + JSON.stringify(SOP_API) + ';<\/script>');
-  document.open(); document.write(html); document.close();
+  var trocar = function () { document.open(); document.write(html); document.close(); };
+  // só troca a tela depois que esta página terminou de carregar (senão o navegador junta as duas telas)
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(trocar, 0); });
+  else setTimeout(trocar, 0);
 }
 /* A tela fica guardada no navegador: abre na hora. A versão nova é baixada em segundo plano
    e passa a valer na próxima vez que o app for aberto. */
